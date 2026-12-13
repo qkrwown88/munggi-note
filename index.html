@@ -35,7 +35,7 @@ header:has(.logo){margin-bottom:13px}
 @keyframes spray{0%{opacity:0;transform:translate(-2px,3px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-7px)}}
 @keyframes rush{0%{opacity:0;transform:translateX(5px)}50%{opacity:.9}100%{opacity:0;transform:translateX(-5px)}}
 @media(prefers-reduced-motion:reduce){.jog *{animation:none!important}.jog .thigh{transform:rotate(-51deg)}.jog .thigh.late{transform:rotate(28deg)}.jog .shin{transform:rotate(47deg)}.jog .shin.late{transform:rotate(63deg)}.jog .arm{transform:rotate(54deg)}.jog .arm.late{transform:rotate(-30deg)}}
-</style><main></main><nav></nav>
+#saveWarning{position:fixed;top:0;left:0;z-index:99;margin:0}.saveBadge{font-size:12px;padding:8px 10px}.card.resume{display:flex;font-size:14px;padding:11px 14px;margin:0 0 10px;background:#ecf5e9;border-color:#d2e6d4}.resume b{color:#17604c}</style><main></main><nav></nav>
 <script>
 const base=[
 [0, "절차와 담당자", "외국 심사 결과가 필요하다. 출원인에게 자료 제출을 명할 사람은?", "심사관", "法 63의3", 0],
@@ -87,7 +87,90 @@ try{custom=safeBank(JSON.parse(localStorage.getItem('munggi-private-v1')))}catch
 const Q=custom||base,L=['특허법 주체','특허법','디자인보호법','상표법'],all=Q.map((_,i)=>i),$=s=>document.querySelector(s),svg=(p)=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>',ic=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21','M3 5V11H9M3 11A9 9 0 1 1 5 18M12 7V12L15 14','M3 4H10V11H3Z M14 4H21V8H14Z M3 15H10V21H3Z M14 12H21V21H14Z','M5 5H19M5 12H19M5 19H19M9 3V7M15 10V14M8 17V21','M13 2L4 14H11L10 22L20 9H13Z']
 let S={n:15,h:{},days:{},stars:[],count:{}},mem=false,key=custom?'munggi27v1':'munggi-open-v1'
 try{Object.assign(S,JSON.parse(localStorage.getItem(key)))}catch{mem=true}
-function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{mem=true}}
+function writeSaved(name,value){
+ try{localStorage.setItem(name,JSON.stringify(value));return true}
+ catch{mem=true;showFailure();return false}
+}
+function showFailure(){
+ if(!$('#saveWarning')){let w=document.createElement('button');w.id='saveWarning';w.className='cta bad';w.textContent='저장 공간 부족 또는 차단 · 눌러서 기록 파일 받기';w.onclick=backup;document.body.append(w)}
+}
+function stamp(t){return new Date(t+32400000).toISOString().slice(0,16).replace('T',' ').replaceAll('-','.')}
+function saveStatus(){
+ const t=Math.max(S.saved||0,exam.saved||0)
+ return btn(mem?'저장 확인 필요':(t?'✓ 저장됨 '+stamp(t).slice(5):'자동저장 켜짐'),'journal()','chip saveBadge')
+}
+function logAnswer(kind,i,selected,correct,ok){
+ const a=S.log??=[]
+ a.push([Date.now(),kind,i,selected,correct,ok])
+ if(a.length>2000)a.splice(0,a.length-2000)
+}
+function remember(extra={}){
+ const state={ids,at,mode,score,miss,tab,d:D,options,time:Date.now(),...extra}
+ S[mode==='daily'?'dailyRun':'freeRun']=state
+ save()
+}
+function continueRun(s){
+ if(!s)return
+ ;({ids,at,mode,score,miss,tab,options}=s)
+ D=s.d
+ ask(s)
+}
+function resumeCards(){
+ const entries=[]
+ const add=(label,a,n,pos,call)=>entries.push({time:a.time||a.start,html:btn('<span>'+label+' · '+(pos+1)+' / '+n+'</span><b>이어보기 ›</b>',call,'row card resume')})
+ for(const [k,label] of [['dailyRun','오늘의 문제'],['freeRun','연습 문제'],['trapRun','함정 노트']]){
+  const a=S[k];if(!a)continue
+  add(k==='dailyRun'&&a.d!==day()?'이전 일일 문제':label,a,a.ids.length,a.at,k==='trapRun'?'trapResume()':'continueRun(S.'+k+')')
+ }
+ const a=exam.attempt
+ if(a&&!a.end)add('실전 모의고사',a,a.ids.length,a.pos,a.sheet?'sheet()':'showCase()')
+ return entries.sort((a,b)=>b.time-a.time).map(x=>x.html).join('')
+}
+function trapSave(extra={}){
+ S.trapRun={ids:roundIds,at:roundAt,rows:roundRows,time:Date.now(),...extra};save()
+}
+function trapResume(){
+ const a=S.trapRun
+ roundIds=a.ids;roundAt=a.at;trapPage(a)
+}
+function journal(limit=30){
+ const past=S.log||[]
+ let html='',last=''
+ for(const [t,kind,i,pick,ans,ok] of past.slice(-limit).reverse()){
+  const when=stamp(t),dateLabel=when.slice(0,10)
+  if(last!==dateLabel){html+='<h2>'+dateLabel+'</h2>';last=dateLabel}
+  const c=kind==='실전'?cases[i]:kind==='함정'||kind==='OX'?traps[i]:null
+  const q=c?(kind==='OX'?c.flip:c.stem):Q[i][2]
+  const title=c?c.title:Q[i][0]?Q[i][1]:q
+  const why=c?(kind==='OX'?c.reason:c.opts[0][1]):Q[i][4]
+  html+='<details class=card><summary><span class=tag>'+when.slice(11,16)+' · '+kind+' · '+(ok?'정답':'오답')+'</span><br>'+title+'</summary>'+(q!==title?'<p>'+q.replace('◆','____')+'</p>':'')+'<p>내 답　'+pick+'</p><p><b>정답　'+ans+'</b></p><small>'+why+'</small></details>'
+ }
+ page(`<header>${btn('‹ 돌아가기','go(tab)','mini')}<h2 style="margin:0">풀이 기록</h2><span class=chip>${past.length}건</span></header>${resumeCards()}<p class=note>한국 시간 기준 · 현재 문제집에서 이번 업데이트 이후 남긴 최근 2,000건입니다. 빈칸은 자기 채점, 실전은 제출 시점 기준입니다.</p>${html||'<div class=card>첫 문제를 채점하면 선택한 답과 정답이 여기에 남아요.</div>'}${past.length>limit?btn('이전 기록 더 보기','journal('+(limit+30)+')'):''}`)
+}
+function validExtras(x,e,r){
+ const num=Number.isSafeInteger,idx=(i,n)=>num(i)&&i>=0&&i<n
+ const arr=(v,n)=>Array.isArray(v)&&v.length<=n
+ const txt=s=>typeof s==='string'&&s.length<=2500&&!/[<>]/.test(s)
+ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)
+ const validTime=t=>num(t)&&t>0&&t<8640000000000000-32400000
+ if(x.saved!=null&&!validTime(x.saved))return false
+ if(x.log&&(!arr(x.log,2000)||!x.log.every(([t,k,i,v,a,b])=>validTime(t)&&['일일','연습','실전','함정','OX'].includes(k)&&idx(i,k==='실전'?cases.length:['OX','함정'].includes(k)?traps.length:Q.length)&&txt(v)&&txt(a)&&typeof b==='boolean')))return false
+ for(const k of ['dailyRun','freeRun']){
+  const s=x[k];if(!s)continue
+  if(!arr(s.ids,Q.length)||!s.ids.every(i=>all.includes(i))||!idx(s.at,s.ids.length)||!idx(s.tab,5)||!idx(s.score,s.ids.length+1)||!arr(s.miss,Q.length)||!s.miss.every(i=>all.includes(i))||!arr(s.options,5)||!s.options.every(txt)||s.mode!==(k==='dailyRun'?'daily':'free')||!num(s.d)||s.mode==='daily'&&!x.days[s.d]||s.j!=null&&(!num(s.j)||s.j< -2||s.j>=s.options.length)||s.days!=null&&!num(s.days))return false
+ }
+ const t=x.trapRun
+ if(t&&(!arr(t.ids,100)||!t.ids.every(id=>typeof id==='string'&&/^[tm]\d+$/.test(id)&&caseFor(id))||!idx(t.at,t.ids.length)||!arr(t.rows,5)||!t.rows.every(i=>idx(i,5))||t.v!=null&&!idx(t.v,5)||t.flip!=null&&typeof t.flip!=='boolean'))return false
+ if(e){
+  if(!obj(e)||![4,5].includes(e.size)||!arr(e.wrong,cases.length)||!e.wrong.every(i=>idx(i,cases.length))||e.saved&&!validTime(e.saved))return false
+  const a=e.attempt
+  if(a&&(![4,5].includes(a.size)||!arr(a.ids,cases.length)||!idx(a.pos,a.ids.length)||!validTime(a.start)||a.end&&!validTime(a.end)||!obj(a.answers)||!obj(a.flags)||!obj(a.rows)||!a.ids.every(i=>idx(i,cases.length)&&arr(a.rows[i],5)&&a.rows[i].every(v=>idx(v,5))&&(a.answers[i]==null||idx(a.answers[i],5)))))return false
+ }
+ if(r&&(!obj(r)||!Object.values(r).every(z=>num(z.n)&&num(z.w)&&z.n>=z.w&&z.w>=0&&typeof z.last==='boolean')))return false
+ return true
+}
+
+function save(){S.saved=Date.now();writeSaved(key,S)}
 const day=()=>Math.floor((Date.now()+32400000)/864e5),date=d=>new Date(d*864e5),fmt=d=>(date(d).getUTCMonth()+1)+'월 '+date(d).getUTCDate()+'일 '+'일월화수목금토'[date(d).getUTCDay()]+'요일',mix=a=>{a=[...a];for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},btn=(t,c,k='cta')=>'<button class="'+k+'" onclick="'+c+'">'+t+'</button>',bar=(a,b)=>'<div class=bar><i style="width:'+100*a/(b||1)+'%"></i></div>',wrong=()=>all.filter(i=>S.h[i]?.bad),due=()=>all.filter(i=>S.h[i]?.due<=day()).sort((a,b)=>S.h[a].due-S.h[b].due)
 let tab=0,D,ids=[],at,mode,score,miss,filter=-1,term='',shown,answered,options,featured
 function rotation(d){
@@ -165,32 +248,32 @@ function home(){D=day();let x=daily(),n=x.list.slice(0,S.n).filter(i=>x.done.inc
 featured=x.list.find(i=>!x.done.includes(i))??x.list[0]
 page(`<header><h1><span class=logo>${svg(ic[1])}</span>문기노트</h1><span class=chip>변리사 1차 · ${r>0?'D-'+r:r===0?'D-DAY':'시험 종료'}</span></header>
 ${marathon(D)}
-<div class=row><div><small>${fmt(D)}</small><h2 style="font-size:22px;margin:3px 0 15px">오늘의 공부</h2></div></div>
-<section class=hero>${art}<small>오늘의 산업재산권법</small><div><strong>${n}</strong><b> / ${S.n}문제</b></div><small>주체 선택 · 조문 빈칸</small>${bar(n,S.n)}${btn(n===S.n?'오늘 문제 다시 풀기　↻':n?'이어서 풀기　→':'오늘의 '+S.n+'문제 시작　→','today()')}</section>
+<div class=row><div><small>${fmt(D)}</small><h2 style="font-size:22px;margin:3px 0 15px">오늘의 공부</h2></div>${saveStatus()}</div>${resumeCards()}
+<section class=hero>${art}<small>오늘의 산업재산권법</small><div><strong>${n}</strong><b> / ${S.n}문제</b></div><small>주체 선택 · 조문 빈칸</small>${bar(n,S.n)}${btn(n===S.n&&S.dailyRun?.d===D&&S.dailyRun.j!=null?'오늘 결과 보기':n===S.n?'오늘 문제 다시 풀기　↻':n?'이어서 풀기　→':'오늘의 '+S.n+'문제 시작　→','today()')}</section>
 <div class=week>${Array.from('월화수목금토일',(t,i)=>`<div><small>${t}</small><b class="${start+i===D?'today':''} ${S.count[start+i]?'done':''}">${S.count[start+i]?'✓':date(start+i).getUTCDate()}</b></div>`).join('')}</div>
 ${topLink()}${mockCard()}<h2>틈새 학습</h2><div class=grid>${btn('<span class=icon>'+svg(ic[5])+'</span><h3>랜덤 5문제</h3><small>이동 중 짧게 풀기</small>','run(mix(all).slice(0,5))','card')}${btn('<span class="icon warm">'+svg(ic[2])+'</span><h3>오답 '+wrong().length+'문제</h3><small>복습함 열기　→</small>','go(2)','card')}</div><div class=row><h2>한눈에 비교</h2>${btn('전체 보기 ›','go(3)','mini')}</div>${period()}</div>`)}
-function today(){D=day();let x=daily(),a=x.list.slice(0,S.n).filter(i=>!x.done.includes(i));run(a.length?a:x.list.slice(0,S.n),a.length?'daily':'free')}
+function today(){if(S.dailyRun?.d===day()&&S.dailyRun.ids.every(i=>S.days[day()].list.slice(0,S.n).includes(i))){continueRun(S.dailyRun);if(answered)next();return}D=day();let x=daily(),a=x.list.slice(0,S.n).filter(i=>!x.done.includes(i));run(a.length?a:x.list.slice(0,S.n),a.length?'daily':'free')}
 function run(a,m='free'){if(!a.length)return;ids=[...a];mode=m;at=score=0;miss=[];ask()}
 function star(i){S.stars=S.stars.includes(i)?S.stars.filter(j=>j!==i):[i,...S.stars];save();$('#star').textContent=S.stars.includes(i)?'★':'☆'}
-function ask(){let i=ids[at],[k,c,q,a,ref,p]=Q[i];answered=false
+function ask(saved){let i=ids[at],[k,c,q,a,ref,p]=Q[i];answered=false
 let pool=['지식재산처장','특허심판원장','심판장','심사관','심판관','심판관 합의체']
 if(a==='그 사건의 심판장')pool=['특허심판원장','심판관','심사관']
 else if(a.includes(' 또는 ')&&a.startsWith('지식'))pool=['심판장','심판관','특허심판원장','심사관'].map(z=>'지식재산처장 또는 '+z)
 else if(!pool.includes(a)&&!a.includes('심판장'))pool=['특허권자','이해관계인','누구든지','심사관','특허심판원장','법원']
-options=mix([a,...mix([...new Set([...pool,'지식재산처장','심판관 합의체'])].filter(z=>z!==a)).slice(0,exam.size-1)])
-page(`<header>${btn('‹ 나가기','go(tab)','mini')}<b>${mode==='daily'?'오늘의 문제':'연습'}　${at+1} / ${ids.length}</b><button id=star class=star aria-label="별표" onclick="star(${i})">${S.stars.includes(i)?'★':'☆'}</button></header>${bar(at,ids.length)}
-<section class=card><span class=chip>${L[k]} · ${k?'빈칸':exam.size+'지선다'}</span><h3 style="margin-top:16px">${c}</h3><div class="question ${q.length>75?'long':''}">${q.replace('◆','<mark id=blank>　　 ? 　　</mark>')}</div><small>${k?'색칠한 빈칸에 들어갈 표현을 떠올리세요.':'해당 주체 또는 제출처를 모두 담은 보기를 고르세요.'}</small></section><div id=choices>${k?btn('정답 펼치기','reveal()'):options.map((v,j)=>btn('<span class=num>'+nums[j]+'</span>'+v,'grade('+j+')','opt')).join('')}</div><div id=result></div>`)}
-function reveal(){let [k,c,q,a,r,p]=Q[ids[at]];$('#blank').textContent=a;$('#choices').innerHTML='<p class=note>'+(p?'상호비교 v8 · PDF '+p+'쪽':L[k]+' '+c)+'</p><div class=grid>'+btn('다시 볼래요','grade(-1)','cta bad')+btn('맞혔어요','grade(-2)')+'</div>'}
-function grade(j){if(answered)return;answered=true;let i=ids[at],[k,c,q,a,r,p]=Q[i],ok=j===-2||options[j]===a,d=day(),st=ok?Math.min(5,(S.h[i]?.st||0)+1):0,days=[1,1,3,7,14,30][st]
-recordHit(key+'-'+i,ok);if(ok)score++;else miss.push(i)
+options=saved?.options||mix([a,...mix([...new Set([...pool,'지식재산처장','심판관 합의체'])].filter(z=>z!==a)).slice(0,exam.size-1)])
+if(!saved)remember();page(`<header>${btn('‹ 저장 후 나가기','go(tab)','mini')}<b>${mode==='daily'?'오늘의 문제':'연습'}　${at+1} / ${ids.length}</b><button id=star class=star aria-label="별표" onclick="star(${i})">${S.stars.includes(i)?'★':'☆'}</button></header>${bar(at,ids.length)}
+<section class=card><span class=chip>${L[k]} · ${k?'빈칸':options.length+'지선다'}</span><h3 style="margin-top:16px">${c}</h3><div class="question ${q.length>75?'long':''}">${q.replace('◆','<mark id=blank>　　 ? 　　</mark>')}</div><small>${k?'색칠한 빈칸에 들어갈 표현을 떠올리세요.':'해당 주체 또는 제출처를 모두 담은 보기를 고르세요.'}</small></section><div id=choices>${k?btn('정답 펼치기','reveal()'):options.map((v,j)=>btn('<span class=num>'+nums[j]+'</span>'+v,'grade('+j+')','opt')).join('')}</div><div id=result></div>`);if(saved?.revealed)reveal(true);if(saved?.j!=null)grade(saved.j,saved)}
+function reveal(resuming=false){if(!resuming)remember({revealed:true});let [k,c,q,a,r,p]=Q[ids[at]];$('#blank').textContent=a;$('#choices').innerHTML='<p class=note>'+(p?'상호비교 v8 · PDF '+p+'쪽':L[k]+' '+c)+'</p><div class=grid>'+btn('다시 볼래요','grade(-1)','cta bad')+btn('맞혔어요','grade(-2)')+'</div>'}
+function grade(j,saved){if(answered)return;answered=true;let i=ids[at],[k,c,q,a,r,p]=Q[i],ok=j===-2||options[j]===a,d=day(),st=ok?Math.min(5,(S.h[i]?.st||0)+1):0,days=[1,1,3,7,14,30][st]
+if(saved)days=saved.days;else{logAnswer(mode==='daily'?'일일':'연습',i,k?(ok?'맞혔어요':'다시 볼래요'):options[j],a,ok);recordHit(key+'-'+i,ok);if(ok)score++;else miss.push(i)
 S.h[i]={st,due:d+days,bad:!ok};S.count[d]=(S.count[d]||0)+1
 if(mode==='daily'&&!S.days[D].done.includes(i))S.days[D].done.push(i)
-save()
+remember({j,days,revealed:!!k})}
 if(k)$('#choices').innerHTML=''
 else document.querySelectorAll('.opt').forEach((el,z)=>{el.disabled=true;el.classList.add(options[z]===a?'good':z===j?'bad':'locked')})
-$('#result').innerHTML=`<div class="card ${ok?'good':'bad'}"><b>${ok?'정답이에요':'오답함에 담았어요'}</b><p>${a}</p><small>${p?(k?'상호비교 v8':'주체 정리 '+(i+1)+'번 · '+r)+' · PDF '+p+'쪽':r}<br>다음 복습은 ${days}일 뒤</small></div>${btn(at+1===ids.length?'결과 보기':'다음 문제　→','next()')}`
+$('#result').innerHTML=`<div class="card ${ok?'good':'bad'}"><b>${ok?'정답이에요':'오답함에 담았어요'}</b><p>${a}</p><small>${p?(k?'상호비교 v8':'주체 정리 '+(i+1)+'번 · '+r)+' · PDF '+p+'쪽':r}<br>채점일 기준 ${days}일 뒤 복습</small></div>${btn(at+1===ids.length?'결과 보기':'다음 문제　→','next()')}`
 $('#result').scrollIntoView({block:'nearest'})}
-function next(){if(++at<ids.length)return ask();page(`<h1>학습을 마쳤어요</h1><section class=card><small>정답 수</small><h1>${score} / ${ids.length}</h1>${bar(score,ids.length)}${miss.length?btn('틀린 '+miss.length+'문제 다시 풀기','run(miss)'):'모두 맞혔어요!'}</section>${btn('오늘 화면으로','go()','cta muted')}${miss.map(item).join('')}`)}
+function next(){if(++at<ids.length)return ask();delete S[mode==="daily"?"dailyRun":"freeRun"];save();page(`<h1>학습을 마쳤어요</h1><section class=card><small>정답 수</small><h1>${score} / ${ids.length}</h1>${bar(score,ids.length)}${miss.length?btn('틀린 '+miss.length+'문제 다시 풀기','run(miss)'):'모두 맞혔어요!'}</section>${btn('오늘 화면으로','go()','cta muted')}${miss.map(item).join('')}`)}
 
 function item(i){let [k,c,q,a,r,p]=Q[i];return `<details class=card><summary><span class=tag>${L[k]} · ${i+1}</span><br>${k?c:q}</summary><p>${q.replace('◆','<mark>'+a+'</mark>')}${k?'':' → <mark>'+a+'</mark>'}</p><small>${r}${p?' · PDF '+p+'쪽':''}</small>${btn('한 문제 풀기','run(['+i+'])','mini')}</details>`}
 let filtered=[]
@@ -198,15 +281,15 @@ function book(){page(`<h1>문제집</h1>${topLink()}${mockCard()}<p class=note>�
 function list(){filtered=all.filter(i=>(filter<0||Q[i][0]===filter)&&Q[i].join(' ').replaceAll(' ','').includes(term.replaceAll(' ','')));$('#list').innerHTML='<small>'+filtered.length+'문제</small>'+(filtered.length?btn('선택 범위에서 '+Math.min(10,filtered.length)+'문제 풀기','run(mix(filtered).slice(0,10))')+filtered.map(item).join(''):'')}
 let group=0
 function review(){let groups=[due(),wrong(),S.stars,all.filter(i=>S.h[i])],a=groups[group]
-page(`<h1>복습함</h1>${topLink()}${topList()}${mockCard()}<p class=note>틀리면 다음 날, 연속으로 맞히면 1 · 3 · 7 · 14 · 30일 뒤에 다시 나옵니다. 오답은 맞히면 목록에서 빠집니다.</p><div class=flex>${['복습일 도래','오답','별표','풀어본 문제'].map((t,i)=>btn(t+' '+groups[i].length,'group='+i+';review()','chip '+(i===group?'sel':''))).join('')}</div>${a.length?btn(Math.min(10,a.length)+'문제 복습하기','run('+(group===0?'due()':'mix(['+a+'])')+'.slice(0,10))')+a.map(item).join(''):'<div class=card>'+['오늘 복습할 문제가 없어요.','아직 남은 오답이 없어요.','문제를 풀 때 ☆를 눌러 모아 보세요.','첫 문제를 풀면 여기에 기록됩니다.'][group]+'</div>'+btn('문제집 열기','go(1)')}`)}
+page(`<h1>복습함</h1>${btn('날짜별 풀이 기록 보기 →','journal()','cta muted')}${resumeCards()}${topLink()}${topList()}${mockCard()}<p class=note>틀리면 다음 날, 연속으로 맞히면 1 · 3 · 7 · 14 · 30일 뒤에 다시 나옵니다. 오답은 맞히면 목록에서 빠집니다.</p><div class=flex>${['복습일 도래','오답','별표','풀어본 문제'].map((t,i)=>btn(t+' '+groups[i].length,'group='+i+';review()','chip '+(i===group?'sel':''))).join('')}</div>${a.length?btn(Math.min(10,a.length)+'문제 복습하기','run('+(group===0?'due()':'mix(['+a+'])')+'.slice(0,10))')+a.map(item).join(''):'<div class=card>'+['오늘 복습할 문제가 없어요.','아직 남은 오답이 없어요.','문제를 풀 때 ☆를 눌러 모아 보세요.','첫 문제를 풀면 여기에 기록됩니다.'][group]+'</div>'+btn('문제집 열기','go(1)')}`)}
 function period(){return `<section class=card><h3>권리별 존속기간</h3><small>기본 원칙 · 모두 설정등록으로 발생</small>${['특허권','디자인권','상표권'].map((t,i)=>`<div style="margin-top:16px"><div class=row><b>${t}</b><small>${i===2?'설정등록일부터 10년':'출원일 후 20년까지'}</small></div><div class=bar><i style="background:${['#1f8566','#75aa8e','#eda054'][i]};width:${i===2?50:100}%"></i></div></div>`).join('')}<small>상표권은 10년씩 갱신 가능 · 관련디자인은 기본디자인의 만료일을 따릅니다. 특허권 연장 등 예외 제외.<br>특허법 제88조 · 디자인보호법 제91조 · 상표법 제83조</small></section>`}
 function maps(){page('<h1>비교노트</h1><p class=note>비슷한 절차에서 주체가 달라지는 지점을 확인하세요.</p>'+period()+(custom?[['외국 심사결과 자료',24,25],['거절이유 통지와 결정 송달',93,94,95],['구술심리 조서',45,46,47],['증거보전 신청 시점',54,55],['참가신청서 제출 근거',49,50],['직권보정 불수용',91,92],['권리범위확인심판',75,76],['정정 인용 심결',79,80],['수계신청',10,11,12,13],['연장등록',103,106,107]]:[['외국 심사자료',1,2],['통지와 송달',3,4,5],['조서 작성',6,7],['증거보전',8,9],['직권보정',10,11],['권리범위',12,13],['정정',14,15],['연장등록',24,25],['참가 신청',28,29]]).map(([t,...a])=>'<div class="card shelf"><h3>'+t+'</h3>'+a.map(n=>'<div class=line>'+Q[n-1][2]+'<b>↳ '+Q[n-1][3]+'</b><small>'+Q[n-1][4]+'</small></div>').join('')+btn('이 묶음 풀기 →','run(['+a.map(n=>n-1)+'])','mini')+'</div>').join(''))}
-function settings(){page(`<h1>학습 설정</h1><div class=card>주체 문제 · 실전 모의고사<div style="margin:10px 0">${sizeSwitch()}</div><small>조문 빈칸은 직접 회상 방식입니다. 실전 기록은 일반 문제집과 별도로 브라우저에 저장되며 기록 백업에는 포함되지 않습니다.</small></div>${location.protocol==="https:"?btn("새 버전 확인","checkUpdates(true)","mini"):""}<div class=card><h3>제64회 변리사 1차</h3><small>2027년 2월 27일 토요일 · 한국 시간 기준</small><div class=line></div><div class=row>하루 목표<select onchange="S.n=+this.value;save();settings()">${[5,10,15,20,30].map(n=>'<option '+(n===S.n?'selected':'')+' value='+n+'>'+n+'문제</option>').join('')}</select></div><p class=note>한국 자정마다 새 목록을 만듭니다. 오늘 문제에 복습할 문항을 최대 ⅓까지 포함하고 처음 보는 문항을 우선합니다. 별도 연습은 일일 목표에서 제외합니다.</p></div>
+function settings(){page(`<div class=row><h1>학습 설정</h1>${saveStatus()}</div><div class=card>주체 문제 · 실전 모의고사<div style="margin:10px 0">${sizeSwitch()}</div><small>조문 빈칸은 직접 회상 방식입니다. 풀던 문제와 선택지는 자동 저장됩니다. 일일·연습·함정·실전별로 마지막 한 세트씩 이어볼 수 있습니다.</small></div>${location.protocol==="https:"?btn("새 버전 확인","checkUpdates(true)","mini"):""}<div class=card><h3>제64회 변리사 1차</h3><small>2027년 2월 27일 토요일 · 한국 시간 기준</small><div class=line></div><div class=row>하루 목표<select onchange="S.n=+this.value;save();settings()">${[5,10,15,20,30].map(n=>'<option '+(n===S.n?'selected':'')+' value='+n+'>'+n+'문제</option>').join('')}</select></div><p class=note>한국 자정마다 새 목록을 만듭니다. 오늘 문제에 복습할 문항을 최대 ⅓까지 포함하고 처음 보는 문항을 우선합니다. 별도 연습은 일일 목표에서 제외합니다.</p></div>
 <h2>누적 학습</h2><section class=card>${L.map((t,k)=>{let a=all.filter(i=>Q[i][0]===k),n=a.filter(i=>S.h[i]).length;return t+'　'+n+' / '+a.length+bar(n,a.length)}).join('')}<small>학습한 날 ${Object.keys(S.count).length}일 · 누적 풀이 ${Object.values(S.count).reduce((a,b)=>a+b,0)}회</small></section>
-<h2>자료와 기록</h2><section class=card><b>${custom?'개인':'기본'} 문제집 · ${Q.length}문제</b><label class=cta>개인 문제집 불러오기<input style="display:none" type=file accept=".json" onchange="importPack(this)"></label>${custom?btn('기본 문제집 전환','useBase()','cta muted'):''}<p class=note>문제 파일은 현재 브라우저에만 저장됩니다. 두 문제집의 기록은 따로 관리합니다. 학습용 예시이며 개정 내용은 자동 반영되지 않습니다. 시험 적용 법령을 확인하세요.</p><a href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터 ↗</a><p class=note>기록은 현재 브라우저와 주소에만 저장됩니다. 기기나 주소를 바꾸기 전에 백업하세요.</p>${btn('기록 파일 저장','backup()','cta muted')}<label class=cta>기록 불러오기<input hidden style="display:none" type=file accept=".json" onchange="restore(this)"></label>${btn('휴대폰용 HTML 저장','offline()','cta muted')}</section>`)}
+<h2>자료와 기록</h2><section class=card><b>${custom?'개인':'기본'} 문제집 · ${Q.length}문제</b><label class=cta>개인 문제집 불러오기<input style="display:none" type=file accept=".json" onchange="importPack(this)"></label>${custom?btn('기본 문제집 전환','useBase()','cta muted'):''}<p class=note>문제 파일은 현재 브라우저에만 저장됩니다. 두 문제집의 기록은 따로 관리합니다. 학습용 예시이며 개정 내용은 자동 반영되지 않습니다. 시험 적용 법령을 확인하세요.</p><a href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터 ↗</a><p class=note>기록은 이 기기의 현재 브라우저에 자동 저장됩니다. 사이트 데이터 삭제나 비공개 모드 종료 시 사라질 수 있습니다. 백업에는 현재 문제집 기록과 공통 실전·순위 기록이 포함됩니다. 기기를 옮길 때는 같은 문제집을 먼저 열고 기록을 불러오세요.</p>${btn('기록 파일 저장','backup()','cta muted')}<label class=cta>기록 불러오기<input hidden style="display:none" type=file accept=".json" onchange="restore(this)"></label>${btn('휴대폰용 HTML 저장','offline()','cta muted')}</section>`)}
 function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function backup(){download(JSON.stringify({...S,pack:key}),'munggi-'+day()+'.json','application/json')}
-async function restore(el){if(!el.files[0])return;try{let x=JSON.parse(await el.files[0].text());if(!x||Object.keys(x).some(k=>!['n','count','stars','h','days','pack'].includes(k))||(x.pack||'munggi27v1')!==key||!Object.values(x.h).every(v=>Number.isInteger(v.st)&&Number.isInteger(v.due)&&typeof v.bad==='boolean')||![5,10,15,20,30].includes(x.n)||!x.stars.every(i=>all.includes(i))||!Object.keys(x.h).every(i=>all.includes(+i))||!Object.values(x.days).every(d=>d.list.length===30&&[...d.list,...d.done].every(i=>all.includes(i)))||!Object.values(x.count).every(Number.isInteger))throw Error();if(confirm('현재 기록을 이 백업으로 교체할까요?')){S=x;save();go()}}catch{alert('문기노트 학습 기록 파일을 확인하세요.')}}
+function backup(){download(JSON.stringify({...S,pack:key,exam,stats}),'munggi-'+day()+'.json','application/json')}
+async function restore(el){if(!el.files[0])return;try{let x=JSON.parse(await el.files[0].text());if(!x||!validExtras(x,x.exam,x.stats)||Object.keys(x).some(k=>!['n','count','stars','h','days','pack','dailyRun','freeRun','trapRun','saved','log','exam','stats'].includes(k))||(x.pack||'munggi27v1')!==key||!Object.values(x.h).every(v=>Number.isInteger(v.st)&&Number.isInteger(v.due)&&typeof v.bad==='boolean')||![5,10,15,20,30].includes(x.n)||!x.stars.every(i=>all.includes(i))||!Object.keys(x.h).every(i=>all.includes(+i))||!Object.values(x.days).every(d=>d.list.length===30&&[...d.list,...d.done].every(i=>all.includes(i)))||!Object.values(x.count).every(Number.isInteger))throw Error();if(confirm('현재 학습 기록을 이 백업으로 교체할까요? 실전·순위 데이터가 포함되어 있으면 함께 교체됩니다.')){if(x.exam){exam=x.exam;persistExam()}if(x.stats){stats=x.stats;writeSaved(rankKey,stats)}delete x.exam;delete x.stats;S=x;save();go()}}catch{alert('문기노트 학습 기록 파일을 확인하세요.')}}
 async function importPack(el){if(!el.files[0])return;try{const a=safeBank(JSON.parse(await el.files[0].text()));if(custom&&JSON.stringify(a)!==JSON.stringify(custom)){
  if(a.length<custom.length||!confirm('같은 순서로 수정하거나 뒤에 문항을 추가한 파일인가요? 문항 번호별 기록을 유지합니다.'))return
  localStorage.setItem('last-pack',JSON.stringify(a))
@@ -444,7 +527,7 @@ const cases=[
 const examKey='munggi-mock-v1',nums='①②③④⑤'
 let exam={size:5,wrong:[],attempt:null}
 try{const t=JSON.parse(localStorage.getItem(examKey));if(t&&[4,5].includes(t.size))exam=t}catch{}
-function persistExam(){try{localStorage.setItem(examKey,JSON.stringify(exam))}catch{mem=true}}
+function persistExam(){exam.saved=Date.now();writeSaved(examKey,exam)}
 function sizeSwitch(){return [5,4].map(n=>btn(n+'지선다','changeSize('+n+')','chip '+(exam.size===n?'sel':''))).join(' ')}
 function changeSize(n){exam.size=n;persistExam();go(tab)}
 function mockCard(){
@@ -464,10 +547,10 @@ function beginMock(retry=false){
  persistExam();showCase()
 }
 function clockText(a){let t=Math.max(0,Math.floor(((a.end||Date.now())-a.start)/1000));return Math.floor(t/60)+'분 '+String(t%60).padStart(2,'0')+'초'}
-setInterval(()=>{if($('#timer'))$('#timer').textContent=clockText(exam.attempt)},1000)
+setInterval(()=>{if($('#timer')&&exam.attempt)$('#timer').textContent=clockText(exam.attempt)},1000)
 function showCase(pos=exam.attempt.pos){
  const a=exam.attempt
- a.pos=pos;persistExam()
+ a.sheet=false;a.pos=pos;persistExam()
  const i=a.ids[pos],c=cases[i]
  page(`<header>${btn('‹ 저장 후 나가기','go(tab)','mini')}<b>실전　${pos+1} / ${a.ids.length}</b><small id=timer>${clockText(a)}</small></header>
  <div class=row><span class=chip>${c.law} · ${a.size}지선다</span>${btn(a.flags[i]?'★ 표시 해제':'☆ 나중에 검토','flagCase()','mini')}</div>
@@ -478,7 +561,7 @@ function showCase(pos=exam.attempt.pos){
 }
 function chooseCase(v){let a=exam.attempt,i=a.ids[a.pos];a.answers[i]=v;persistExam();document.querySelectorAll('.choice').forEach((b,j)=>b.classList.toggle('picked',a.rows[i][j]===v));$('main > button:last-child').textContent='답안지 · '+Object.keys(a.answers).length+'개 선택 / '+a.ids.length+'문제'}
 function flagCase(){const a=exam.attempt,i=a.ids[a.pos];a.flags[i]=!a.flags[i];showCase()}
-function sheet(){
+function sheet(){exam.attempt.sheet=true;persistExam()
  const a=exam.attempt,n=a.ids.length-Object.keys(a.answers).length
  page(`<header><h1>답안지</h1><small id=timer>${clockText(a)}</small></header><p>미응답 ${n}개 · 검토 표시 ${a.ids.filter(i=>a.flags[i]).length}개</p><small>문항을 누르면 답을 바꿀 수 있습니다.</small>
  ${a.ids.map((i,j)=>btn('<div class=row><span>'+(j+1)+'번　'+cases[i].law+(a.flags[i]?'　★':'')+'</span><b>'+(nums[a.rows[i].indexOf(a.answers[i])]||'미응답')+'　›</b></div>','showCase('+j+')','card')).join('')}
@@ -489,7 +572,7 @@ function submitMock(){
  if(a.end)return
  if(a.ids.some(i=>a.answers[i]==null)&&!confirm('답을 선택하지 않은 문제는 오답으로 처리됩니다. 제출할까요?'))return
  a.end=Date.now()
- a.ids.forEach(i=>recordHit('m'+i,a.answers[i]===0))
+ a.ids.forEach(i=>{const c=cases[i];logAnswer('실전',i,c.opts[a.answers[i]]?.[0]||'미응답',c.opts[0][0],a.answers[i]===0);recordHit('m'+i,a.answers[i]===0)});save()
  exam.wrong=[...new Set([...exam.wrong.filter(i=>!a.ids.includes(i)),...a.ids.filter(i=>a.answers[i]!==0)])]
  persistExam();report()
 }
@@ -796,7 +879,7 @@ let stats={},roundIds=[],roundAt=0,roundRows=[],marked=false,flipDone=false
 try{stats=JSON.parse(localStorage.getItem(rankKey))||{}}catch{}
 function recordHit(id,right){
  const v=stats[id]||{n:0,w:0};v.n++;if(!right)v.w++;v.last=right;stats[id]=v
- try{localStorage.setItem(rankKey,JSON.stringify(stats))}catch{mem=true}
+ writeSaved(rankKey,stats)
 }
 function ranks(){
  return [...traps.map((_,i)=>'t'+i),...cases.map((_,i)=>'m'+i),...all.map(i=>key+'-'+i)]
@@ -825,18 +908,18 @@ function hub(){
  ${traps.map((c,i)=>btn('<small>'+c.law+'　'+(stats['t'+i]?(stats['t'+i].last?'✓ 최근 정답':'다시 도전'):'미풀이')+'</small>'+c.title+'　›',"launchTraps(['t"+i+"'])",'card')).join('')}${btn('9문제 섞어서 풀기','launchTraps(mix(traps.map((_,i)=>"t"+i)))')}`)
 }
 function launchTraps(list){roundIds=list;roundAt=0;trapPage()}
-function trapPage(){
+function trapPage(saved){
  const id=roundIds[roundAt],c=caseFor(id)
- roundRows=mix([0,...mix([1,2,3,4]).slice(0,exam.size-1)])
- marked=false;flipDone=false
+ roundRows=saved?.rows||mix([0,...mix([1,2,3,4]).slice(0,exam.size-1)])
+ marked=false;flipDone=false;if(!saved)trapSave()
  page(`<header>${btn('‹ 함정 노트','hub()','mini')}<b>${roundAt+1} / ${roundIds.length}</b><span class=chip>${c.law}</span></header>
- <section class="card passage">${c.stem}</section><div id=trapRows>${roundRows.map((v,j)=>btn('<span>'+nums[j]+'</span><span>'+c.opts[v][0]+'</span>','judgeTrap('+v+')','opt choice')).join('')}</div><div id=why></div>`)
+ <section class="card passage">${c.stem}</section><div id=trapRows>${roundRows.map((v,j)=>btn('<span>'+nums[j]+'</span><span>'+c.opts[v][0]+'</span>','judgeTrap('+v+')','opt choice')).join('')}</div><div id=why></div>`);if(saved?.v!=null)judgeTrap(saved.v,true);if(saved?.flip!=null)judgeFlip(saved.flip,true)
 }
-function judgeTrap(v){
+function judgeTrap(v,replay=false){
  if(marked)return
  marked=true
  const id=roundIds[roundAt],c=caseFor(id),ok=v===0
- recordHit(id,ok)
+ if(!replay){recordHit(id,ok);logAnswer(id[0]==='t'?'함정':'실전',+id.slice(1),c.opts[v][0],c.opts[0][0],ok);trapSave({v})}
  document.querySelectorAll('#trapRows button').forEach((b,j)=>{b.disabled=true;if(roundRows[j]===0)b.classList.add('good');else if(roundRows[j]===v)b.classList.add('bad')})
  $('#why').innerHTML=`<section class="card ${ok?'good':'bad'}"><b>${ok?'정답이에요':'다시 짚어볼게요'}　·　정답 ${nums[roundRows.indexOf(0)]}</b>
  ${ok?'':'<p class=explain><b>내가 고른 '+nums[roundRows.indexOf(v)]+'번</b><br>'+c.opts[v][1]+'</p>'}
@@ -847,16 +930,27 @@ function judgeTrap(v){
  ${btn(roundAt+1<roundIds.length?'다음 문제 →':'함정 노트로 돌아가기','advanceTrap()')}`
  $('#why').scrollIntoView({block:'start'})
 }
-function judgeFlip(answer){
+function judgeFlip(answer,replay=false){
  if(flipDone)return
  flipDone=true;const c=caseFor(roundIds[roundAt])
+ if(!replay){logAnswer('OX',+roundIds[roundAt].slice(1),answer?'O':'X',c.truth?'O':'X',answer===c.truth);trapSave({v:S.trapRun.v,flip:answer})}
  $('#ox').className='explain'
  $('#ox').innerHTML='<b>'+(answer===c.truth?'맞혔어요':'다시 확인해요')+' · 정답 '+(c.truth?'O':'X')+'</b><p>'+c.reason+'</p>'
  $('#ox').scrollIntoView({block:'nearest'})
 }
-function advanceTrap(){if(++roundAt<roundIds.length)trapPage();else hub()}
+function advanceTrap(){if(++roundAt<roundIds.length)trapPage();else{delete S.trapRun;save();hub()}}
 
-go();setInterval(()=>{if(tab===0&&D!==day()&&$('.hero'))home()},15000)
+window.addEventListener('storage',ev=>{
+ if(!ev.newValue||![key,examKey,rankKey].includes(ev.key))return
+ try{const data=JSON.parse(ev.newValue)
+ if(ev.key===key)S=data
+ if(ev.key===examKey)exam=data
+ if(ev.key===rankKey)stats=data
+ if($('.race'))home()
+ else if(ev.key!==rankKey&&($('#choices')||$('#trapRows')||$('#timer')))go()
+ }catch{}
+})
+go();setInterval(()=>{if(tab===0&&D!==day()&&$('.race'))home()},15000)
 const livePage=document.documentElement.outerHTML.split('<main>')[0]+document.querySelector('script').textContent
 let busy=false
 async function checkUpdates(manual=false){
@@ -876,6 +970,6 @@ async function checkUpdates(manual=false){
 }
 setInterval(()=>checkUpdates(),60000)
 window.addEventListener('online',()=>checkUpdates())
-document.addEventListener('visibilitychange',()=>checkUpdates())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('.race')&&D!==day())home();checkUpdates()})
 if(location.protocol==='https:'&&'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
