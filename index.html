@@ -1,7 +1,41 @@
 <!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f6f7f1"><meta name=apple-mobile-web-app-capable content=yes><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>문기노트 · 변리사 1차</title>
-<style>
+<link rel="preload" as="font" href="./SUIT-Variable.woff2" type="font/woff2" crossorigin><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#18362f;font:16px/1.54 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}main,nav{max-width:530px;margin:auto}main{padding:22px 19px calc(108px + env(safe-area-inset-bottom))}nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e1e7df;display:flex;padding:9px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button,select{background:none;cursor:pointer;font-weight:700;border:none;border-radius:15px;padding:10px;touch-action:manipulation}button:active{transform:scale(.98)}nav button{flex:1;font-size:12px;color:#72817b;padding:3px}svg{vertical-align:middle}nav svg{display:block;margin:0 auto 4px}nav .active{color:#007253;background:#edf7ee}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.06em}h2{font-size:19px;margin:23px 0 10px}h3{font-size:17px}small,.sub{font-size:13px;color:#5f726b;font-weight:500}header,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin-bottom:19px}.logo{background:#144d3e;color:#dcfa85;padding:7px;border-radius:12px;display:inline-flex;margin-right:8px}.chip,select{border-radius:12px;padding:7px 11px;background:#e5eee6;color:#23664f;font-size:13px;font-weight:750;border:0}.hero{background:#104b3f;color:white;border-radius:26px;padding:22px;position:relative;overflow:hidden}.hero small{color:#d0ebe0}.hero strong{font-size:46px;line-height:1.5;letter-spacing:-.06em}.hero b{color:#c5ded4}.art{position:absolute;width:43%;right:3%;top:4%}.bar{height:7px;background:#dce7e0;border-radius:12px;overflow:hidden;margin:12px 0}.hero .bar{background:#ffffff30;margin:14px 0 20px}.bar i{display:block;background:#34ac7c;height:100%;border-radius:12px}.hero i{background:#d4f587}.cta,.opt,input,.card{display:block;width:100%;border-radius:18px;padding:16px;background:white;border:1px solid #e3e9e2;text-align:left;margin:10px 0}.cta{background:#125441;color:white;text-align:center;border:0;margin:14px 0 0;padding:15px;border-radius:14px}.hero .cta{background:#d9fa87;color:#143a2a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.grid .card{margin:0}.card small{display:block;margin-top:4px}.card svg{margin-bottom:13px}.card{box-shadow:0 3px 7px #17392304}.icon{display:inline-flex;padding:10px;border-radius:13px;background:#e5f4ee;color:#147455;margin-bottom:12px}.icon svg{margin:0}.warm{color:#ad591b;background:#ffedd7}.week{display:flex;justify-content:space-between;text-align:center;padding:16px 4px 0}.week b{display:block;margin:5px auto 0;width:32px;line-height:32px;border-radius:50%;font-size:14px}.today{outline:2px solid #16614f}.done,.good{background:#e1f6df!important;color:#175b3e;border-color:#7bc693}.bad{background:#fff0e8;color:#a64120;border-color:#f6b39c}.question{font-size:20px;font-weight:700;line-height:1.65;margin:18px 0}.long{font-size:17px}mark{background:#e3f5bd;color:#174f36;border-radius:6px;padding:2px 6px}.opt{font-size:16px;padding:14px}.num{color:#66877b;margin-right:10px}.star{font-size:25px;padding:0 5px;color:#aa6400}.muted{background:#e3ebe5;color:#255242}.mini{padding:7px 0;font-size:14px;color:#206c56}.line{padding:13px 0;border-bottom:1px solid #e5eae4}.line:last-child{border:0}.line b{display:block;color:#12604b}.tag{font-size:12px;letter-spacing:.04em;color:#367460;font-weight:750}.note{color:#687872;font-size:13px;margin:17px 0}summary{cursor:pointer;font-weight:650}details p{margin-top:12px}.flex{display:flex;gap:7px;flex-wrap:wrap}.sel{background:#154e3f;color:white}a{color:inherit}button:disabled{cursor:default;opacity:1}.shelf{border-left:4px solid #679e88}.shelf:nth-child(2n){border-color:#eda45c}
-@media(max-width:355px){.art{width:38%;top:12%}.hero{padding:17px}.hero strong{font-size:38px}main{padding-left:13px;padding-right:13px}h1{font-size:22px}.chip{font-size:12px}.grid .card{padding:12px}}html{scroll-padding-bottom:100px}.mock{margin-top:18px;border:1px solid #b4cfbd;background:#fafff6}.mock .chip{padding:9px 8px}.mock h3{font-size:19px}.mock .row{flex-wrap:wrap}.mock .row:empty{display:none}.choice{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.65}.choice span:first-child{font-weight:800}.picked{background:#def5e6;box-shadow:inset 0 0 0 2px #187451;color:#10513a}.passage{font-size:17px;line-height:1.8;letter-spacing:-.018em}.passage b{color:#197653}#timer{font-variant-numeric:tabular-nums}summary small{display:block}.heat{border:0;background:linear-gradient(120deg,#30265c,#514096);color:white;padding:17px 18px;margin-top:19px}.heat strong{display:block;font-size:21px;letter-spacing:-.055em;margin:4px 0}.eyebrow{font-size:12px;color:#dcff88;font-weight:800}.cap{font-size:13px;font-weight:500;color:#ebe7ff}.heat svg{margin:0;flex-shrink:0}.heat .cta{background:#dfef99;color:#28204d}.rank{font-size:21px;letter-spacing:-.06em;color:#6654ae}.rate{color:#b34828;font-size:20px}.rankline i{background:#f08458}.rankline .bar{height:5px;margin:10px 0}.flip{background:#efeaff;border-color:#e2dcf9}.explain{margin-top:12px;line-height:1.75}#why{scroll-margin-top:14px}</style><main></main><nav></nav>
+@media(max-width:355px){.art{width:38%;top:12%}.hero{padding:17px}.hero strong{font-size:38px}main{padding-left:13px;padding-right:13px}h1{font-size:22px}.chip{font-size:12px}.grid .card{padding:12px}}html{scroll-padding-bottom:100px}.mock{margin-top:18px;border:1px solid #b4cfbd;background:#fafff6}.mock .chip{padding:9px 8px}.mock h3{font-size:19px}.mock .row{flex-wrap:wrap}.mock .row:empty{display:none}.choice{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.65}.choice span:first-child{font-weight:800}.picked{background:#def5e6;box-shadow:inset 0 0 0 2px #187451;color:#10513a}.passage{font-size:17px;line-height:1.8;letter-spacing:-.018em}.passage b{color:#197653}#timer{font-variant-numeric:tabular-nums}summary small{display:block}.heat{border:0;background:linear-gradient(120deg,#30265c,#514096);color:white;padding:17px 18px;margin-top:19px}.heat strong{display:block;font-size:21px;letter-spacing:-.055em;margin:4px 0}.eyebrow{font-size:12px;color:#dcff88;font-weight:800}.cap{font-size:13px;font-weight:500;color:#ebe7ff}.heat svg{margin:0;flex-shrink:0}.heat .cta{background:#dfef99;color:#28204d}.rank{font-size:21px;letter-spacing:-.06em;color:#6654ae}.rate{color:#b34828;font-size:20px}.rankline i{background:#f08458}.rankline .bar{height:5px;margin:10px 0}.flip{background:#efeaff;border-color:#e2dcf9}.explain{margin-top:12px;line-height:1.75}#why{scroll-margin-top:14px}@font-face{font-family:"SUIT Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("./SUIT-Variable.woff2") format("woff2")}
+body{font-family:"SUIT Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:520;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
+h1,h2,h3,.hero strong{font-weight:850;letter-spacing:-.04em}
+button{font-weight:740}.passage,.choice,.long,.explain{font-weight:540;line-height:1.78;letter-spacing:-.01em}.choice.picked{font-weight:710}
+small,.sub,.cap{font-weight:570}nav button{font-weight:720;font-size:13px}
+header:has(.logo){margin-bottom:13px}
+.race{position:relative;margin-bottom:16px}
+.scenery{height:97px;border-radius:20px 20px 5px 5px;background:linear-gradient(#d8eff2,#fff2ce);position:relative;overflow:hidden;isolation:isolate}
+.course{position:absolute;left:0;bottom:0;width:100%;height:93px;z-index:-1}
+.sunrise{position:absolute;right:21%;top:13px;width:33px;height:33px;border-radius:50%;background:#ffbe67;box-shadow:0 0 0 6px #ffebba88;z-index:-2}
+.lane{position:absolute;bottom:0;left:0;right:0;height:7px;background:#b4d6c2;border-radius:5px;overflow:hidden}
+.lane:before{content:"";display:block;height:100%;width:calc(36px + (100% - 72px)*var(--stride));background:#12725a;border-radius:5px}
+.courseAxis{position:absolute;left:36px;right:36px;bottom:6px;height:0}
+.jog{position:absolute;left:calc(100% * var(--stride));width:83px;height:89px;bottom:-2px;transform:translateX(-50%);overflow:visible}
+.pennant{position:absolute;right:7px;bottom:6px;width:33px;height:61px}
+.raceLabels{display:flex;justify-content:space-between;color:#53695e;font-weight:720;font-size:12px;letter-spacing:.01em;padding:5px 2px 0}
+.raceLabels b{color:#155440;font-weight:840}
+.jog .bodyRun{animation:bounce .34s ease-in-out infinite}
+.jog .thigh{animation:hipturn .68s ease-in-out infinite;transform-origin:0 0}
+.jog .shin{animation:kneeturn .68s ease-in-out infinite;transform-origin:0 0}
+.jog .arm{animation:elbow .68s ease-in-out infinite;transform-origin:0 0}
+.jog .late{animation-delay:-.34s}
+.jog .hair{animation:ponytail .34s ease-in-out infinite;transform-origin:41px 16px}
+.jog .drop{animation:spray .68s ease-out infinite;transform-origin:65px 20px}
+.jog .drop.two{animation-delay:-.32s}
+.jog .dash{animation:rush .45s linear infinite}
+@keyframes hipturn{0%,100%{transform:rotate(-57deg)}25%{transform:rotate(-13deg)}50%{transform:rotate(29deg)}75%{transform:rotate(-6deg)}}
+@keyframes kneeturn{0%,100%{transform:rotate(50deg)}25%{transform:rotate(21deg)}50%{transform:rotate(61deg)}75%{transform:rotate(108deg)}}
+@keyframes elbow{0%,100%{transform:rotate(55deg)}50%{transform:rotate(-33deg)}}
+@keyframes bounce{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2.6px)}}
+@keyframes ponytail{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes spray{0%{opacity:0;transform:translate(-2px,3px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-7px)}}
+@keyframes rush{0%{opacity:0;transform:translateX(5px)}50%{opacity:.9}100%{opacity:0;transform:translateX(-5px)}}
+@media(prefers-reduced-motion:reduce){.jog *{animation:none!important}.jog .thigh{transform:rotate(-51deg)}.jog .thigh.late{transform:rotate(28deg)}.jog .shin{transform:rotate(47deg)}.jog .shin.late{transform:rotate(63deg)}.jog .arm{transform:rotate(54deg)}.jog .arm.late{transform:rotate(-30deg)}}
+</style><main></main><nav></nav>
 <script>
 const base=[
 [0, "절차와 담당자", "외국 심사 결과가 필요하다. 출원인에게 자료 제출을 명할 사람은?", "심사관", "法 63의3", 0],
@@ -66,9 +100,71 @@ function daily(){let d=day();if(!S.days[d]){let list=due().slice(0,Math.floor(S.
 function page(html){$('main').innerHTML=(mem?'<p class=note>저장 공간 사용 불가 · 이 창에서만 기록됩니다.</p>':'')+html;$('nav').innerHTML=['오늘','문제집','복습','비교노트','설정'].map((t,i)=>btn(svg(ic[i])+t,'go('+i+')',tab===i?'active':'')).join('');scrollTo(0,0)}
 function go(i=0){tab=i;[home,book,review,maps,settings][i]()}
 const art=`<svg class="art" viewBox="0 0 166 140"><ellipse cx="82" cy="120" rx="74" ry="9" fill="#0a3932"/><g stroke="#102f29" stroke-width="2.4" stroke-linejoin="round"><path fill="#7ac6a2" d="M10 99L90 90L144 97V115L60 126L10 117Z"/><path fill="#fff8dc" d="M60 108L142 98V114L60 124Z"/><path fill="#feb374" d="M19 78L105 70L152 81V98L68 108L19 97Z"/><path fill="#fff7df" d="M68 91L151 82V97L68 106Z"/><path fill="#deff89" d="M11 62L90 53L140 64V81L60 91L11 80Z"/><path fill="#fffbe6" d="M60 74L138 65V80L60 89Z"/><path fill="#ff7954" d="M88 78L100 76V97L94 93L88 99Z"/><path fill="none" stroke="#ffedc4" stroke-width="7" d="M99 34C128 24 124 57 99 54"/><path fill="#fff4d3" d="M56 29H105L103 55C102 73 58 73 57 55Z"/><ellipse fill="#a95f36" cx="80.5" cy="29" rx="24.5" ry="6"/><path d="M69 43V48M88 43V48M75 49Q79 54 83 49" fill="none" stroke-linecap="round"/></g><path d="M72 20Q80 16 74 11T77 3M86 19Q92 15 87 9" stroke="#fff8d4" stroke-width="2" fill="none"/><path fill="#dcfa93" d="M31 26Q32 38 43 39Q32 40 31 52Q29 40 19 39Q29 38 31 26M139 8Q140 16 148 17Q140 18 139 26Q138 18 130 17Q138 16 139 8"/></svg>`
+function runnerLeg(far){
+ const delay=far?' late':'', skin=far?'#c06d49':'#f29864', gear=far?'#19283b':'#283c55'
+ return `<g transform="translate(43 56)"><g class="thigh${delay}">
+ <path d="M0 2L0 20" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+ <path d="M0 0L0 12" stroke="${gear}" stroke-width="12"/>
+ <g transform="translate(0 20)"><g class="shin${delay}">
+ <path d="M0 0Q-3 6 0 16" stroke="${skin}" stroke-width="6.6" fill="none" stroke-linecap="round"/>
+ <path d="M0 12V18" stroke="#fffdf2" stroke-width="7"/>
+ <path d="M-4 17L2 17Q5 20 10 20L11 23H-4Z" fill="${far?'#bf3647':'#ff573c'}" stroke="#452436" stroke-width="1.1"/>
+ <path d="M-4 22.4H11" stroke="#fffbea" stroke-width="1.7"/>
+ </g></g></g></g>`
+}
+function runnerArm(far){
+ return `<g transform="translate(49 35)"><g class="arm${far?' late':''}">
+ <path d="M0 0V15L14 11" stroke="${far?'#bd664f':'#ffab76'}" fill="none" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M9 9L11 15" stroke="#234056" stroke-width="3"/>
+ <circle cx="15" cy="10" r="4" fill="${far?'#c67451':'#ffab76'}"/>
+ </g></g>`
+}
+function marathon(d){
+ const first=Date.UTC(2026,11,13)/864e5,last=Date.UTC(2027,1,27)/864e5
+ const fraction=Math.max(0,Math.min(1,(d-first)/(last-first)))
+ return `<section class="race" style="--stride:${fraction}" aria-label="문기의 시험 준비 마라톤 · ${Math.round(fraction*76)}일 경과">
+ <div class=scenery aria-hidden=true><div class=sunrise></div>
+ <svg class=course viewBox="0 0 380 95" preserveAspectRatio="none">
+ <g fill="#fff" opacity=".85"><path d="M90 28q1-5 9-5 10-18 23 0 8-1 11 5Z"/><path d="M211 16q1-5 8-4 6-13 15-1 6-1 10 5Z"/></g>
+ <path d="M0 59Q48 34 93 51T180 46T276 54Q310 46 380 37V95H0Z" fill="#bad8ce"/>
+ <path d="M95 70V51H108V42H119V65H128V56H141V47H149V60H173L177 36H174V31H177L178 16L180 31H183V36H180L184 60H204V52H213V44H223V65H233V57H239V63H251V46H264V50H270V71Z" fill="#92bdb5"/>
+ <path d="M0 57Q31 41 67 59T150 64Q184 56 222 67T314 58Q340 41 380 59V95H0Z" fill="#71b29a"/>
+ <path d="M0 68Q12 54 26 66Q47 54 69 71Q95 62 108 71T137 71Q157 63 178 73Q222 65 258 72T318 68Q345 49 380 66V95H0Z" fill="#478e79"/>
+ <path d="M0 80Q89 71 181 78T380 74V95H0Z" fill="#d4eab9"/>
+ </svg>
+ <svg class=pennant viewBox="0 0 33 61"><defs><pattern id="finishGrid" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fffef1"/><path d="M0 0h6v6H0ZM6 6h6v6H6Z" fill="#153f37"/></pattern></defs><path d="M4 4V60" stroke="#164439" stroke-width="3"/><circle cx="4" cy="4" r="3" fill="#ff603a"/><path d="M5 7Q12 4 19 7T32 7V25Q24 28 18 25T5 25Z" fill="url(#finishGrid)" stroke="#153f37" stroke-width=".8"/></svg>
+ <div class=lane></div>
+ <div class=courseAxis><svg class=jog viewBox="0 0 90 105">
+ <ellipse cx="44" cy="101" rx="19" ry="2.3" fill="#21493b" opacity=".28"/>
+ <path class=dash d="M8 42h15M15 49h11M7 56h10" stroke="white" stroke-linecap="round" stroke-width="2.7"/>
+ <g class=bodyRun>
+ ${runnerLeg(true)}${runnerArm(true)}
+ <path class=hair d="M43 15C35 1 24 6 20 16S8 26 6 21Q8 38 24 31C32 28 30 15 43 19Z" fill="#25203b"/>
+ <circle cx="41" cy="16" r="4.5" fill="#ff6450"/>
+ <path d="M51 23L48 32L56 35L57 23Z" fill="#e68a5d"/>
+ <path d="M38 48Q41 39 45 32Q50 27 56 32L62 40Q63 44 57 47L52 56L36 53Z" fill="#ff593d"/>
+ <path d="M45 31Q52 29 54 35L59 46" stroke="#ffdf94" stroke-width="2.4" fill="none"/>
+ <path d="M47 39L61 42L57 51L44 48Z" fill="#fffceb"/>
+ <text x="53" y="47.5" text-anchor="middle" font-weight="900" font-family="sans-serif" font-size="8" fill="#18362f" transform="rotate(12 53 45)">M</text>
+ ${runnerLeg(false)}
+ <path d="M36 51L53 55L50 63L35 60Z" fill="#283c55"/>
+ <path d="M36 52L52 56" stroke="#dfef73" stroke-width="2"/>
+ ${runnerArm(false)}
+ <path d="M45 16C45 2 66 4 66 17L69 21L66 22Q66 32 57 30L50 27Q43 23 45 16" fill="#ffb380"/>
+ <path d="M45 25Q36 16 44 8C51 0 65 5 67 14L58 13Q55 20 51 20L50 26Z" fill="#29243c"/>
+ <circle cx="51" cy="20" r="3.1" fill="#ffb380"/>
+ <path d="M42 14Q55 11 67 14L73 16L66 17Q54 14 42 18Z" fill="#ff543b"/>
+ <path d="M60 18L63 19M64 25L61 24" stroke="#3b2432" stroke-width="1.7" stroke-linecap="round"/>
+ <path d="M57 22h2" stroke="#fb7555" stroke-width="2.7" stroke-linecap="round"/>
+ <g fill="#289fda" stroke="#eefeff" stroke-width=".8"><path class=drop d="M70 17Q72 8 76 11T70 17Z"/><path class="drop two" d="M70 23Q76 18 78 22T70 23Z"/><path d="M54 17q-4 6 0 6t0-6Z"/></g>
+ </g></svg></div></div>
+ <div class=raceLabels><span>12.13　출발</span><b>${d>=last?'완주!':'02.27　결승선'}</b></div></section>`
+}
+
 function home(){D=day();let x=daily(),n=x.list.slice(0,S.n).filter(i=>x.done.includes(i)).length,r=Math.floor(Date.UTC(2027,1,27)/864e5)-D,start=D-(date(D).getUTCDay()+6)%7
 featured=x.list.find(i=>!x.done.includes(i))??x.list[0]
 page(`<header><h1><span class=logo>${svg(ic[1])}</span>문기노트</h1><span class=chip>변리사 1차 · ${r>0?'D-'+r:r===0?'D-DAY':'시험 종료'}</span></header>
+${marathon(D)}
 <div class=row><div><small>${fmt(D)}</small><h2 style="font-size:22px;margin:3px 0 15px">오늘의 공부</h2></div></div>
 <section class=hero>${art}<small>오늘의 산업재산권법</small><div><strong>${n}</strong><b> / ${S.n}문제</b></div><small>주체 선택 · 조문 빈칸</small>${bar(n,S.n)}${btn(n===S.n?'오늘 문제 다시 풀기　↻':n?'이어서 풀기　→':'오늘의 '+S.n+'문제 시작　→','today()')}</section>
 <div class=week>${Array.from('월화수목금토일',(t,i)=>`<div><small>${t}</small><b class="${start+i===D?'today':''} ${S.count[start+i]?'done':''}">${S.count[start+i]?'✓':date(start+i).getUTCDate()}</b></div>`).join('')}</div>

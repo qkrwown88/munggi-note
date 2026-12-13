@@ -1,5 +1,5 @@
-const cacheName='munggi-note-v1';
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./icon.png','./manifest.webmanifest']))));
+const cacheName='munggi-note-v2';
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./icon.png','./manifest.webmanifest','./SUIT-Variable.woff2']))));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(u.searchParams.has('check'))return;
